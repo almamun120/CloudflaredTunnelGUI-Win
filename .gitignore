@@ -1,0 +1,12 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+packages/
+*.user
+*.suo
+cloudflared.exe
+tunnel_profiles.json
+.cloudflared/
+.legacy_checked
+*.part
+running_state.json

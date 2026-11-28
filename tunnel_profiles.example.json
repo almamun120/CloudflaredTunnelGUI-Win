@@ -1,0 +1,40 @@
+[
+  {
+    "Id": "00000000-0000-0000-0000-000000000001",
+    "Name": "my-web-app",
+    "Port": 80,
+    "Protocol": "http",
+    "TunnelType": 1,
+    "TunnelName": "my-tunnel",
+    "TunnelId": "",
+    "Hostname": "app.example.com",
+    "CredentialsFilePath": "",
+    "ConfigFilePath": "",
+    "ServiceTokenId": "",
+    "ServiceTokenSecret": "",
+    "FirebaseUrl": "",
+    "FirebaseApiKey": ""
+  },
+  {
+    "Id": "00000000-0000-0000-0000-000000000002",
+    "Name": "my-rdp-server",
+    "Port": 3389,
+    "Protocol": "rdp",
+    "TunnelType": 1,
+    "TunnelName": "my-tunnel",
+    "TunnelId": "",
+    "Hostname": "rdp.example.com",
+    "CredentialsFilePath": "",
+    "ConfigFilePath": ""
+  },
+  {
+    "Id": "00000000-0000-0000-0000-000000000003",
+    "Name": "connect-to-office-pc",
+    "Port": 3389,
+    "Protocol": "rdp",
+    "TunnelType": 2,
+    "Hostname": "rdp.example.com",
+    "ServiceTokenId": "",
+    "ServiceTokenSecret": ""
+  }
+]

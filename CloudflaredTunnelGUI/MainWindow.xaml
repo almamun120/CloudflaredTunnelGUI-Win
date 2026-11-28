@@ -1,0 +1,175 @@
+﻿<Window x:Class="CloudflaredTunnelGUI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cloudflared Tunnel Manager - Multi Profile" 
+        Height="780" 
+        Width="1180"
+        MinWidth="980"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+        <Style x:Key="HeaderTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#2196F3"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
+        </Style>
+
+        <Style x:Key="ToolButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#607D8B"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Margin" Value="0,2,6,2"/>
+        </Style>
+
+        <Style x:Key="ConsoleButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#607D8B"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Margin" Value="4,0,0,0"/>
+        </Style>
+
+        <Style x:Key="AddButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#4CAF50"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="MinWidth" Value="120"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header Section -->
+        <Border Grid.Row="0" Background="#F5F5F5" Padding="20" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <TextBlock Text="🌐 Cloudflare Tunnel Manager" Style="{StaticResource HeaderTextStyle}" VerticalAlignment="Center" Margin="0"/>
+                    <TextBlock x:Name="ProfileCountText" Text="(0 profiles)" FontSize="14" Foreground="Gray" VerticalAlignment="Center" Margin="15,0,0,0"/>
+                    <TextBlock x:Name="LiveSummaryText" Text="NO TUNNELS" FontSize="12" FontWeight="Bold" Foreground="Gray" VerticalAlignment="Center" Margin="15,0,0,0"/>
+                </StackPanel>
+
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,0,0,0">
+                    <TextBlock x:Name="BinaryVersionText" Text="" FontSize="11" Foreground="Gray"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Button x:Name="BinaryButton" Content="⬇ cloudflared" Style="{StaticResource ToolButtonStyle}"
+                            ToolTip="Install / update the cloudflared.exe kept inside this app's folder"
+                            Click="BinaryButton_Click"/>
+                    <Button Content="💾 Backup" Style="{StaticResource ToolButtonStyle}"
+                            ToolTip="Save all profiles + the app's .cloudflared folder to a zip"
+                            Click="BackupButton_Click"/>
+                    <Button Content="📥 Restore" Style="{StaticResource ToolButtonStyle}"
+                            ToolTip="Merge profiles + .cloudflared from a backup zip"
+                            Click="RestoreButton_Click"/>
+                    <Button Content="📂 Data folder" Style="{StaticResource ToolButtonStyle}"
+                            ToolTip="Open the folder that holds cloudflared.exe, .cloudflared and profiles"
+                            Click="OpenDataFolderButton_Click"/>
+                    <Button Content="⏹ Stop All" Style="{StaticResource ToolButtonStyle}" Background="#E53935"
+                            ToolTip="Stop every running tunnel"
+                            Click="StopAllButton_Click"/>
+                    <Button Content="ℹ About" Style="{StaticResource ToolButtonStyle}"
+                            Click="AboutButton_Click"/>
+                    <Button x:Name="AddProfileButton" 
+                            Margin="10,2,0,2"
+                            Content="➕ Add New Profile" 
+                            Style="{StaticResource AddButtonStyle}"
+                            Click="AddProfileButton_Click"/>
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Profile List Sidebar -->
+            <Border Grid.Column="0" Background="#FAFAFA" BorderBrush="#E0E0E0" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Tunnel Profiles" FontSize="16" FontWeight="Bold" Margin="15,15,15,10"/>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="ProfileListPanel" Margin="10">
+                            <!-- Profile items will be added here dynamically -->
+                            <TextBlock x:Name="NoProfilesText" 
+                                      Text="No profiles yet.&#x0a;Click 'Add New Profile' to start." 
+                                      TextAlignment="Center" 
+                                      Foreground="Gray" 
+                                      Margin="20" 
+                                      TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- Profile Details Area -->
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="ProfileDetailsPanel" Margin="20">
+                    <!-- Selected profile control will be displayed here -->
+                    <TextBlock x:Name="NoSelectionText" 
+                              Text="Select a profile from the list or create a new one." 
+                              FontSize="16" 
+                              Foreground="Gray" 
+                              HorizontalAlignment="Center" 
+                              VerticalAlignment="Center" 
+                              Margin="0,100,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Shared console (all tunnels + system messages) -->
+        <Expander Grid.Row="2" x:Name="ConsoleExpander" IsExpanded="True" Header="🖥 Console"
+                  Background="#F5F5F5" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0" Padding="0">
+            <Grid Height="190">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="10,4,10,4">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <CheckBox x:Name="ConsoleAutoScrollCheck" Content="Auto-scroll" IsChecked="True"
+                                  VerticalAlignment="Center" Margin="0,0,8,0" Click="ConsoleAutoScroll_Click"/>
+                        <Button Content="📋 Copy" Style="{StaticResource ConsoleButtonStyle}" Click="ConsoleCopy_Click"
+                                ToolTip="Copy the console text"/>
+                        <Button Content="💾 Save…" Style="{StaticResource ConsoleButtonStyle}" Click="ConsoleSave_Click"
+                                ToolTip="Save the console text to a file (to share logs)"/>
+                        <Button Content="🧹 Clear" Style="{StaticResource ConsoleButtonStyle}" Click="ConsoleClear_Click"/>
+                    </StackPanel>
+                    <CheckBox x:Name="ConsoleSelectedOnlyCheck" Content="Selected profile only (system messages always shown)"
+                              VerticalAlignment="Center" Click="ConsoleFilter_Click"/>
+                </DockPanel>
+
+                <RichTextBox x:Name="ConsoleBox" Grid.Row="1" IsReadOnly="True"
+                             Background="#0F172A" Foreground="#D5DBEB" BorderThickness="0"
+                             FontFamily="Consolas" FontSize="11" Padding="6"
+                             VerticalScrollBarVisibility="Auto">
+                    <RichTextBox.Resources>
+                        <Style TargetType="Paragraph">
+                            <Setter Property="Margin" Value="0"/>
+                        </Style>
+                    </RichTextBox.Resources>
+                </RichTextBox>
+            </Grid>
+        </Expander>
+    </Grid>
+</Window>
